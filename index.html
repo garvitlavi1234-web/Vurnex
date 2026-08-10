@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131d">
+  <meta name="description" content="Vurnex AI — an intelligent AI workspace.">
+  <title>Vurnex AI</title>
+  <style>
+    /* ==================================================
+       VURNEX AI — CSS
+       ================================================== */
+    :root {
+      --bg: #10111a;
+      --sidebar: #171823;
+      --surface: #1c1e2b;
+      --surface-2: #242635;
+      --surface-3: #2b2d3d;
+      --text: #f6f5fb;
+      --muted: #a9aaba;
+      --soft: #77798b;
+      --border: rgba(255,255,255,.085);
+      --accent: #8b7cff;
+      --accent-2: #4d9cff;
+      --success: #56c99a;
+      --danger: #ff6d88;
+      --warning: #ffbb68;
+      --shadow: 0 22px 70px rgba(0,0,0,.35);
+      --radius: 18px;
+      --sidebar-w: 270px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    [data-theme="light"] {
+      --bg: #f8f8fc; --sidebar: #f0f0f8; --surface: #fff; --surface-2: #f2f2f8; --surface-3: #e7e7f0;
+      --text: #1e2030; --muted: #666a7e; --soft: #888a9d; --border: rgba(35,37,56,.1); --shadow: 0 22px 70px rgba(49,43,91,.14);
+    }
+    * { box-sizing: border-box; }
+    html { height: 100%; color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+    body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; overflow: hidden; }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(139,124,255,.45); outline-offset: 2px; }
+    .hidden { display: none !important; }
+    .icon { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+    .app { min-height: 100vh; display: flex; }
+    .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; overflow: auto; background: radial-gradient(circle at 20% 0%, rgba(112,92,255,.19), transparent 28%), radial-gradient(circle at 92% 90%, rgba(66,160,255,.14), transparent 30%), var(--bg); }
+    .auth-card { width: min(960px, 100%); min-height: 560px; display: grid; grid-template-columns: 1.12fr .88fr; overflow: hidden; border: 1px solid var(--border); border-radius: 28px; background: rgba(27,29,42,.76); box-shadow: var(--shadow); backdrop-filter: blur(20px); }
+    .auth-intro { position: relative; overflow: hidden; padding: clamp(34px, 6vw, 70px); display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(145deg, rgba(132,112,255,.18), rgba(70,144,255,.08)); }
+    .auth-intro::after { content: ""; position: absolute; width: 340px; height: 340px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; right: -120px; bottom: -145px; box-shadow: 0 0 0 45px rgba(132,112,255,.07), 0 0 0 95px rgba(132,112,255,.045); }
+    .auth-copy { position: relative; z-index: 1; }
+    .eyebrow { color: #b8afff; font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .auth-title { margin: 20px 0 14px; max-width: 430px; font-size: clamp(38px, 5vw, 58px); line-height: 1.03; letter-spacing: -.055em; }
+    .auth-copy p { max-width: 410px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .auth-stat { display: flex; gap: 12px; align-items: center; position: relative; z-index: 1; color: #c9c6dc; font-size: 13px; }
+    .auth-stat .spark { color: #ae9fff; }
+    .auth-panel { padding: clamp(30px, 4vw, 50px); display: flex; flex-direction: column; justify-content: center; }
+    .auth-panel h2 { margin: 28px 0 9px; font-size: 26px; letter-spacing: -.035em; }
+    .auth-panel p { color: var(--muted); line-height: 1.55; margin: 0 0 28px; }
+    .google-btn, .preview-btn { width: 100%; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); font-weight: 700; transition: transform .18s, background .18s, border .18s; }
+    .google-btn:hover, .preview-btn:hover { transform: translateY(-1px); background: var(--surface-2); border-color: rgba(139,124,255,.55); }
+    .google-g { width: 19px; height: 19px; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 12px; margin: 20px 0; }
+    .auth-divider::before, .auth-divider::after { content: ""; height: 1px; background: var(--border); flex: 1; }
+    .preview-btn { color: var(--muted); background: transparent; font-weight: 600; }
+    .auth-note { margin-top: 18px !important; font-size: 12px; color: var(--soft) !important; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); text-decoration: none; font-size: 18px; font-weight: 760; letter-spacing: -.035em; }
+    .brand-mark { position: relative; display: grid; place-items: center; width: 30px; height: 30px; overflow: hidden; border-radius: 10px; background: linear-gradient(140deg, #a692ff, #667eff 55%, #4fc8e8); box-shadow: 0 6px 20px rgba(125,108,255,.35); }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .sidebar { position: relative; width: var(--sidebar-w); height: 100vh; display: flex; flex: 0 0 var(--sidebar-w); flex-direction: column; gap: 18px; padding: 18px 14px 14px; background: var(--sidebar); border-right: 1px solid var(--border); transition: width .25s ease, flex-basis .25s ease, transform .25s ease; z-index: 30; }
+    .sidebar.collapsed { --sidebar-w: 76px; padding-left: 12px; padding-right: 12px; }
+    .sidebar.collapsed .brand-text, .sidebar.collapsed .menu-label, .sidebar.collapsed .chat-label, .sidebar.collapsed .profile-copy, .sidebar.collapsed .history-title, .sidebar.collapsed .new-label { display: none; }
+    .sidebar.collapsed .brand { justify-content: center; }
+    .sidebar.collapsed .new-chat { justify-content: center; padding: 0; }
+    .sidebar.collapsed .nav-button, .sidebar.collapsed .chat-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    .sidebar.collapsed .sidebar-top { justify-content: center; }
+    .sidebar-top { display: flex; align-items: center; justify-content: space-between; min-height: 34px; gap: 8px; }
+    .icon-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); transition: background .18s, color .18s, transform .18s; }
+    .icon-button:hover { background: var(--surface-2); color: var(--text); }
+    .icon-button:active { transform: scale(.94); }
+    .new-chat { width: 100%; min-height: 44px; padding: 0 13px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(139,124,255,.37); border-radius: 13px; background: linear-gradient(110deg, rgba(132,113,255,.22), rgba(87,143,255,.14)); color: #eeeaff; font-weight: 700; transition: border .18s, transform .18s, box-shadow .18s; }
+    .new-chat:hover { transform: translateY(-1px); border-color: rgba(139,124,255,.8); box-shadow: 0 8px 25px rgba(111,91,255,.14); }
+    .nav { display: grid; gap: 3px; }
+    .nav-button, .chat-item { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 11px; padding: 0 11px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); text-align: left; transition: background .18s, color .18s; }
+    .nav-button:hover, .nav-button.active, .chat-item:hover, .chat-item.active { color: var(--text); background: var(--surface-2); }
+    .nav-button.active { color: #dad5ff; background: rgba(137,117,255,.16); }
+    .sidebar-section { min-height: 0; display: flex; flex: 1; flex-direction: column; gap: 7px; overflow: hidden; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 11px 2px; color: var(--soft); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .chat-list { display: grid; gap: 2px; min-height: 0; overflow: auto; padding: 2px; scrollbar-width: thin; }
+    .chat-item { min-height: 37px; padding-right: 4px; }
+    .chat-item .chat-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-size: 13px; }
+    .chat-delete { opacity: 0; width: 28px; height: 28px; }
+    .chat-item:hover .chat-delete { opacity: 1; }
+    .profile-wrap { position: relative; margin-top: auto; }
+    .profile-button { width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px; border: 1px solid transparent; border-radius: 13px; background: transparent; color: var(--text); text-align: left; transition: background .18s, border .18s; }
+    .profile-button:hover, .profile-button[aria-expanded="true"] { background: var(--surface-2); border-color: var(--border); }
+    .avatar { width: 30px; height: 30px; display: grid; place-items: center; overflow: hidden; flex: 0 0 auto; border-radius: 50%; background: linear-gradient(135deg, #b093ff, #557bff); color: #fff; font-size: 11px; font-weight: 800; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-copy { min-width: 0; flex: 1; }
+    .profile-name, .profile-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-email { margin-top: 2px; color: var(--soft); font-size: 10px; }
+    .profile-menu { position: absolute; left: 0; bottom: calc(100% + 8px); width: 245px; padding: 7px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .profile-menu button { width: 100%; min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); text-align: left; }
+    .profile-menu button:hover { color: var(--text); background: var(--surface-2); }
+    .profile-menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 1px; }
+    .main { position: relative; width: calc(100% - var(--sidebar-w)); height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse 75% 40% at 70% 105%, rgba(92,73,208,.09), transparent), var(--bg); transition: width .25s ease; }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px clamp(18px, 3.3vw, 42px); }
+    .mobile-menu { display: none; }
+    .context-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .context-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(86,201,154,.11); }
+    .top-actions { display: flex; align-items: center; gap: 4px; }
+    .workspace { position: relative; flex: 1; min-height: 0; overflow: auto; scroll-behavior: smooth; }
+    .welcome { width: min(860px, 100%); min-height: 100%; margin: auto; display: flex; flex-direction: column; justify-content: center; padding: 30px 32px 125px; }
+    .welcome-copy { margin-bottom: 38px; }
+    .welcome-kicker { display: flex; align-items: center; gap: 8px; color: #aca4ff; font-size: 13px; font-weight: 750; }
+    .welcome h1 { max-width: 700px; margin: 15px 0 12px; font-size: clamp(39px, 5.2vw, 67px); font-weight: 760; letter-spacing: -.065em; line-height: 1.03; }
+    .welcome h1 .gradient { background: linear-gradient(105deg, #e9e5ff 15%, #aaa0ff 52%, #70bfff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .welcome-copy p { color: var(--muted); font-size: 15px; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 19px; }
+    .suggestion { display: inline-flex; align-items: center; gap: 8px; min-height: 37px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.025); color: var(--muted); font-size: 12px; transition: border .18s, background .18s, color .18s, transform .18s; }
+    .suggestion:hover { color: var(--text); background: var(--surface); border-color: rgba(139,124,255,.43); transform: translateY(-1px); }
+    .prompt-shell { width: 100%; padding: 11px 11px 9px; border: 1px solid var(--border); border-radius: 21px; background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 16px 40px rgba(0,0,0,.16); transition: border .18s, box-shadow .18s, transform .18s; }
+    .prompt-shell:focus-within { border-color: rgba(139,124,255,.74); box-shadow: 0 0 0 4px rgba(139,124,255,.1), 0 18px 45px rgba(0,0,0,.2); }
+    .prompt-shell:hover { border-color: rgba(255,255,255,.16); }
+    .composer-text { width: 100%; min-height: 52px; max-height: 170px; display: block; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); line-height: 1.5; padding: 8px 10px; }
+    .composer-text::placeholder { color: var(--soft); }
+    .attachment-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 7px 6px; }
+    .attachment { display: flex; align-items: center; gap: 7px; max-width: 200px; min-height: 33px; padding: 3px 6px 3px 4px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); font-size: 11px; }
+    .attachment-thumb { width: 24px; height: 24px; overflow: hidden; border-radius: 6px; background: var(--surface-3); object-fit: cover; }
+    .attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .attachment button { width: 20px; height: 20px; margin-left: auto; }
+    .composer-controls { display: flex; align-items: center; gap: 5px; padding: 1px 1px 0; }
+    .composer-controls .spacer { flex: 1; }
+    .control-btn { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); padding: 0 9px; transition: color .18s, background .18s; }
+    .control-btn:hover { color: var(--text); background: var(--surface-2); }
+    .control-btn.recording { color: #fff; background: var(--danger); animation: pulse 1.15s infinite; }
+    .send-btn { width: 36px; padding: 0; color: #fff; background: linear-gradient(135deg, var(--accent), #5b91ff); box-shadow: 0 6px 15px rgba(101,111,255,.25); }
+    .send-btn:hover { background: linear-gradient(135deg, #9f91ff, #6b9dff); }
+    .agent-wrap { position: relative; }
+    .agent-trigger { max-width: 190px; justify-content: flex-start; padding: 0 9px 0 8px; color: #d8d5e7; background: var(--surface-2); }
+    .agent-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .agent-menu { position: absolute; right: 0; bottom: calc(100% + 11px); width: min(315px, calc(100vw - 48px)); padding: 6px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); transform-origin: bottom right; animation: pop .15s ease; z-index: 25; }
+    .agent-option { width: 100%; display: flex; gap: 11px; align-items: center; padding: 10px; border: 0; border-radius: 11px; background: transparent; color: var(--text); text-align: left; }
+    .agent-option:hover, .agent-option.selected { background: var(--surface-2); }
+    .agent-icon { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: #dedbff; background: linear-gradient(135deg, rgba(135,117,255,.35), rgba(69,137,255,.27)); }
+    .agent-info { min-width: 0; flex: 1; }
+    .agent-name { display: block; font-size: 12px; font-weight: 750; }
+    .agent-desc { display: block; overflow: hidden; color: var(--soft); font-size: 11px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+    .agent-check { color: #b2a9ff; }
+    .composer-help { margin: 11px 3px 0; color: var(--soft); font-size: 11px; text-align: center; }
+    .chat-view { width: min(900px, 100%); margin: 0 auto; padding: 24px 32px 148px; }
+    .chat-header { display: flex; align-items: center; gap: 11px; margin: 2px 0 24px; }
+    .chat-agent-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 11px; }
+    .messages { display: grid; gap: 25px; }
+    .message { display: grid; gap: 7px; }
+    .message.user { justify-items: end; }
+    .message-label { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 11px; font-weight: 700; }
+    .message.user .message-label { padding-right: 2px; }
+    .message-content { max-width: min(760px, 92%); color: #e8e8f1; line-height: 1.68; }
+    .message.user .message-content { padding: 12px 15px; border: 1px solid rgba(139,124,255,.25); border-radius: 16px 16px 4px 16px; background: linear-gradient(145deg, rgba(110,91,218,.27), rgba(82,129,220,.17)); }
+    .message.system .message-content { padding: 12px 14px; border: 1px solid rgba(255,187,104,.25); border-radius: 13px; background: rgba(255,187,104,.08); color: #eadfce; font-size: 13px; }
+    .message-content p { margin: 0 0 12px; }
+    .message-content p:last-child { margin-bottom: 0; }
+    .message-content h1, .message-content h2, .message-content h3 { margin: 18px 0 9px; line-height: 1.2; letter-spacing: -.025em; }
+    .message-content h1 { font-size: 22px; } .message-content h2 { font-size: 18px; } .message-content h3 { font-size: 15px; }
+    .message-content ul, .message-content ol { margin: 7px 0 12px; padding-left: 21px; }
+    .message-content li { margin: 3px 0; }
+    .message-content a { color: #aea5ff; text-underline-offset: 3px; }
+    .message-content blockquote { margin: 12px 0; padding: 3px 0 3px 13px; border-left: 3px solid var(--accent); color: var(--muted); }
+    .message-content :not(pre) > code { padding: 2px 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); color: #c9c1ff; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; }
+    .code-block { overflow: hidden; margin: 14px 0; border: 1px solid var(--border); border-radius: 13px; background: #11121b; }
+    .code-head { min-height: 38px; display: flex; justify-content: space-between; align-items: center; padding: 0 8px 0 13px; border-bottom: 1px solid rgba(255,255,255,.07); color: #aaa9bb; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+    .code-actions { display: flex; gap: 3px; }
+    .code-actions button { height: 28px; display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 7px; background: transparent; color: #aaa9bb; font-size: 11px; }
+    .code-actions button:hover { color: #fff; background: rgba(255,255,255,.08); }
+    .code-block pre { max-height: 460px; overflow: auto; margin: 0; padding: 14px; color: #d6d3e9; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre; }
+    .message table { width: 100%; margin: 12px 0; overflow: hidden; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 9px; font-size: 12px; }
+    .message th, .message td { padding: 8px 10px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; }
+    .message th:last-child, .message td:last-child { border-right: 0; } .message tr:last-child td { border-bottom: 0; } .message th { color: #dbd8ed; background: var(--surface-2); }
+    .message-actions { display: flex; align-items: center; gap: 2px; margin-top: 0; }
+    .message-actions button { height: 29px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent; color: var(--soft); font-size: 11px; }
+    .message-actions button:hover { color: var(--text); background: var(--surface-2); }
+    .chat-composer { position: absolute; left: 50%; bottom: 0; width: min(900px, calc(100% - 64px)); transform: translateX(-50%); padding: 12px 0 19px; background: linear-gradient(0deg, var(--bg) 67%, transparent); }
+    .chat-composer .composer-help { margin-top: 7px; }
+    .typing { display: flex; align-items: center; gap: 5px; padding: 12px 0; color: var(--muted); font-size: 12px; }
+    .typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: bounce .9s infinite alternate; }
+    .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+    .image-studio { width: min(1060px, 100%); margin: 0 auto; padding: 30px 32px 80px; }
+    .studio-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+    .studio-title h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); letter-spacing: -.055em; }
+    .studio-title p { margin: 9px 0 0; color: var(--muted); }
+    .studio-layout { display: grid; grid-template-columns: minmax(250px, 330px) 1fr; gap: 22px; }
+    .studio-card { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .studio-card h2 { margin: 0 0 17px; font-size: 15px; }
+    .form-label { display: block; margin: 16px 0 7px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+    .field, .field-select { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px; outline: 0; background: var(--surface-2); color: var(--text); }
+    textarea.field { min-height: 104px; padding: 10px 11px; resize: vertical; line-height: 1.5; }
+    .ratio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .ratio { min-height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
+    .ratio.selected { border-color: rgba(139,124,255,.7); background: rgba(139,124,255,.18); color: #e4e1ff; }
+    .primary-btn { min-height: 41px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #5c92ff); color: #fff; font-size: 12px; font-weight: 750; box-shadow: 0 7px 17px rgba(98,90,255,.2); }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .studio-card .primary-btn { width: 100%; margin-top: 18px; }
+    .gallery-panel { min-height: 360px; }
+    .gallery-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .gallery-head h2 { margin: 0; font-size: 15px; }
+    .gallery-head span { color: var(--soft); font-size: 11px; }
+    .empty-gallery { min-height: 300px; display: grid; place-items: center; border: 1px dashed rgba(255,255,255,.14); border-radius: 15px; color: var(--muted); text-align: center; }
+    .empty-gallery svg { margin: 0 auto 12px; color: #9588ff; }
+    .empty-gallery p { margin: 0; max-width: 230px; line-height: 1.55; font-size: 12px; }
+    .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .image-card { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+    .image-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--surface-3); }
+    .image-caption { padding: 8px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .image-card-actions { display: flex; gap: 2px; padding: 0 5px 6px; }
+    .image-card-actions button { flex: 1; min-height: 29px; padding: 0 3px; border: 0; border-radius: 6px; background: transparent; color: var(--soft); font-size: 10px; }
+    .image-card-actions button:hover { color: var(--text); background: var(--surface-3); }
+    .modal-layer { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; overflow: auto; background: rgba(6,7,12,.66); backdrop-filter: blur(7px); z-index: 60; }
+    .modal { width: min(700px, 100%); max-height: min(760px, calc(100vh - 40px)); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 21px; background: var(--surface); box-shadow: var(--shadow); animation: modalIn .2s ease; }
+    .modal.wide { width: min(1060px, 100%); }
+    .modal-head { min-height: 63px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 0 17px 0 22px; border-bottom: 1px solid var(--border); }
+    .modal-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .modal-body { min-height: 0; flex: 1; overflow: auto; padding: 20px 22px 25px; }
+    .search-input-wrap { display: flex; align-items: center; gap: 9px; min-height: 47px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+    .search-input-wrap input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); }
+    .search-results { display: grid; gap: 5px; margin-top: 18px; }
+    .result-group { margin: 10px 0 3px; color: var(--soft); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .search-result { width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--text); text-align: left; }
+    .search-result:hover { border-color: var(--border); background: var(--surface-2); }
+    .search-result strong { display: block; font-size: 13px; }
+    .search-result span { display: block; overflow: hidden; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+    .search-empty { padding: 42px 0; color: var(--muted); text-align: center; }
+    .settings-layout { min-height: 570px; display: grid; grid-template-columns: 190px minmax(0, 1fr); }
+    .settings-tabs { padding: 14px 10px; border-right: 1px solid var(--border); background: color-mix(in srgb, var(--sidebar) 70%, transparent); }
+    .settings-tab { width: 100%; min-height: 39px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); text-align: left; font-size: 12px; }
+    .settings-tab:hover, .settings-tab.active { color: var(--text); background: var(--surface-2); }
+    .settings-content { padding: 26px 28px; overflow: auto; }
+    .settings-pane { display: none; } .settings-pane.active { display: block; animation: fade .18s ease; }
+    .settings-pane h3 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+    .settings-pane > p { margin: 7px 0 24px; color: var(--muted); line-height: 1.5; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 62px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .settings-row:last-child { border-bottom: 0; }
+    .setting-name { display: block; font-size: 13px; font-weight: 700; }
+    .setting-detail { display: block; max-width: 350px; margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .theme-pills { display: flex; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+    .theme-pill { min-height: 29px; padding: 0 9px; border: 0; border-radius: 7px; background: transparent; color: var(--soft); font-size: 11px; }
+    .theme-pill.selected { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+    .security-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid rgba(255,187,104,.25); border-radius: 11px; background: rgba(255,187,104,.08); color: #e6d4bd; font-size: 12px; line-height: 1.55; }
+    .security-note .icon { color: var(--warning); }
+    .api-cards { display: grid; gap: 13px; margin-top: 18px; }
+    .api-card { padding: 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); }
+    .api-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .api-card-head h4 { margin: 0; font-size: 13px; } .api-card-head span { color: var(--soft); font-size: 11px; }
+    .api-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .api-field { min-width: 0; } .api-field.full { grid-column: 1 / -1; }
+    .api-field label { display: block; margin: 0 0 5px; color: var(--soft); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .api-field input { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; outline: 0; background: var(--surface); color: var(--text); font-size: 12px; }
+    .password-wrap { display: flex; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    .password-wrap input { border: 0; min-width: 0; }
+    .password-wrap button { padding: 0 9px; border: 0; background: transparent; color: var(--muted); font-size: 11px; }
+    .api-actions { display: flex; gap: 8px; margin-top: 11px; }
+    .small-btn { min-height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; }
+    .small-btn:hover { color: var(--text); border-color: rgba(139,124,255,.5); }
+    .small-btn.save { border-color: transparent; background: rgba(139,124,255,.2); color: #dcd9ff; }
+    .toast-region { position: fixed; right: 20px; bottom: 20px; z-index: 100; display: grid; gap: 8px; width: min(360px, calc(100vw - 40px)); pointer-events: none; }
+    .toast { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 35px rgba(0,0,0,.27); color: var(--text); font-size: 12px; line-height: 1.4; animation: toastIn .22s ease; }
+    .toast.success .icon { color: var(--success); } .toast.error .icon { color: var(--danger); } .toast.info .icon { color: #a99fff; }
+    .backdrop { position: fixed; inset: 0; display: none; background: rgba(0,0,0,.45); z-index: 20; }
+    .backdrop.show { display: block; }
+    .upload-menu { position: fixed; display: grid; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); z-index: 40; }
+    .upload-menu button { min-width: 155px; display: flex; align-items: center; gap: 9px; min-height: 37px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); text-align: left; font-size: 12px; }
+    .upload-menu button:hover { background: var(--surface-2); color: var(--text); }
+    @keyframes pop { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes fade { from { opacity: .3; } to { opacity: 1; } }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255,109,136,.16); } }
+    @keyframes bounce { to { transform: translateY(-4px); opacity: .45; } }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 800px) { .auth-card { grid-template-columns: 1fr; max-width: 540px; } .auth-intro { min-height: 250px; } .auth-title { font-size: 42px; } .sidebar { position: fixed; left: 0; top: 0; width: 276px; --sidebar-w: 276px; transform: translateX(-103%); box-shadow: var(--shadow); } .sidebar.mobile-open { transform: translateX(0); } .sidebar.collapsed { --sidebar-w: 276px; padding-left: 14px; padding-right: 14px; } .sidebar.collapsed .brand-text, .sidebar.collapsed .menu-label, .sidebar.collapsed .chat-label, .sidebar.collapsed .profile-copy, .sidebar.collapsed .history-title, .sidebar.collapsed .new-label { display: initial; } .sidebar.collapsed .brand, .sidebar.collapsed .new-chat, .sidebar.collapsed .nav-button, .sidebar.collapsed .chat-item { justify-content: flex-start; padding-left: 11px; } .sidebar.collapsed .new-chat { padding-left: 13px; } .main { width: 100%; } .mobile-menu { display: grid; } .desktop-collapse { display: none; } .topbar { padding: 13px 16px; } .chat-composer { width: calc(100% - 30px); } .welcome { padding: 24px 17px 130px; } .chat-view { padding: 20px 17px 145px; } .image-studio { padding: 22px 17px 60px; } .studio-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .auth-page { padding: 12px; } .auth-card { border-radius: 20px; } .auth-intro { min-height: 210px; padding: 28px; } .auth-title { margin: 14px 0 8px; font-size: 35px; } .auth-copy p { font-size: 13px; } .auth-panel { padding: 30px 25px; } .welcome h1 { font-size: 39px; } .welcome-copy { margin-bottom: 28px; } .suggestions { display: grid; grid-template-columns: 1fr 1fr; } .suggestion { justify-content: center; padding: 0 7px; font-size: 10px; } .agent-trigger { max-width: 148px; } .control-btn { padding: 0 7px; } .composer-controls { gap: 2px; } .context-badge { display: none; } .settings-layout { min-height: 0; grid-template-columns: 1fr; } .settings-tabs { display: flex; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--border); } .settings-tab { width: auto; flex: 0 0 auto; } .settings-content { padding: 21px 17px; } .modal-layer { padding: 8px; } .modal { max-height: calc(100vh - 16px); border-radius: 17px; } .api-fields { grid-template-columns: 1fr; } .api-field.full { grid-column: auto; } .settings-row { align-items: flex-start; flex-direction: column; gap: 10px; } .message-content { max-width: 100%; } .profile-menu { width: 230px; } }
+  </style>
+</head>
+<body>
+  <!-- ==================================================
+       VURNEX AI — HTML
+       ================================================== -->
+  <main id="authPage" class="auth-page">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div class="auth-intro">
+        <a class="brand" href="#" aria-label="Vurnex AI home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.2 11.7 18 19 6.2" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.1 11.8 3.6-5.6 3.1 5.6" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vurnex AI</span></a>
+        <div class="auth-copy">
+          <div class="eyebrow">Your intelligent workspace</div>
+          <h1 id="authTitle" class="auth-title">Make the next idea <em>matter.</em></h1>
+          <p>One calm workspace for conversations, code, prompts, and image generation—configured around the AI tools you trust.</p>
+        </div>
+        <div class="auth-stat"><span class="spark">✦</span><span>Your providers, your workflow, your pace.</span></div>
+      </div>
+      <div class="auth-panel">
+        <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.2 11.7 18 19 6.2" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.1 11.8 3.6-5.6 3.1 5.6" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vurnex AI</span></div>
+        <h2>Welcome to your workspace</h2>
+        <p>Sign in with your Google account to sync your Vurnex AI workspace when Firebase Authentication is configured.</p>
+        <button id="googleSignIn" class="google-btn" type="button"><svg class="google-g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.2c1.9-1.8 3.1-4.3 3.1-7.5Z"/><path fill="#34a853" d="M12 22c2.7 0 5-.9 6.7-2.3l-3.2-2.6c-.9.6-2 .9-3.5.9-2.7 0-5-1.8-5.8-4.3H2.9v2.7A10 10 0 0 0 12 22Z"/><path fill="#fbbc05" d="M6.2 13.7a6 6 0 0 1 0-3.7V7.3H2.9a10 10 0 0 0 0 9.1l3.3-2.7Z"/><path fill="#ea4335" d="M12 6c1.6 0 3 .5 4.1 1.6l3.1-3A10 10 0 0 0 2.9 7.3L6.2 10C7 7.8 9.3 6 12 6Z"/></svg>Continue with Google</button>
+        <div class="auth-divider">or</div>
+        <button id="previewWorkspace" class="preview-btn" type="button">Explore the local workspace</button>
+        <p class="auth-note">Local workspace mode stores chats only in this browser. It is not a sign-in and does not use a fake Google account.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <a class="brand" href="#" data-go-home aria-label="Vurnex AI home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.2 11.7 18 19 6.2" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.1 11.8 3.6-5.6 3.1 5.6" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-text">Vurnex AI</span></a>
+        <button id="sidebarCollapse" class="icon-button desktop-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="icon"><use href="#i-panel"></use></svg></button>
+      </div>
+      <button id="newChat" class="new-chat" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span class="new-label">New chat</span></button>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-button" type="button" data-open-search><svg class="icon"><use href="#i-search"></use></svg><span class="menu-label">Search chats</span></button>
+        <button class="nav-button" type="button" data-show-images><svg class="icon"><use href="#i-image"></use></svg><span class="menu-label">Images</span></button>
+        <button class="nav-button" type="button" data-open-settings><svg class="icon"><use href="#i-settings"></use></svg><span class="menu-label">Settings</span></button>
+      </nav>
+      <section class="sidebar-section" aria-label="Recent chats">
+        <div class="history-head"><span class="history-title">Recent chats</span><button id="clearHistory" class="icon-button" aria-label="Clear local chat history" title="Clear local history"><svg class="icon"><use href="#i-trash"></use></svg></button></div>
+        <div id="chatList" class="chat-list"></div>
+      </section>
+      <div class="profile-wrap">
+        <button id="profileButton" class="profile-button" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span id="profileAvatar" class="avatar">LP</span><span class="profile-copy"><span id="profileName" class="profile-name">Local preview</span><span id="profileEmail" class="profile-email">Not signed in</span></span><svg class="icon profile-copy"><use href="#i-more"></use></svg>
+        </button>
+        <div id="profileMenu" class="profile-menu hidden" role="menu">
+          <button type="button" role="menuitem" data-profile><svg class="icon"><use href="#i-user"></use></svg>Profile</button>
+          <button type="button" role="menuitem" data-open-settings><svg class="icon"><use href="#i-settings"></use></svg>Settings</button>
+          <button type="button" role="menuitem" data-open-config><svg class="icon"><use href="#i-key"></use></svg>AI Configuration</button>
+          <hr>
+          <button id="signOut" type="button" role="menuitem"><svg class="icon"><use href="#i-logout"></use></svg><span id="signOutLabel">Exit local workspace</span></button>
+        </div>
+      </div>
+    </aside>
+    <div id="backdrop" class="backdrop"></div>
+    <section class="main">
+      <header class="topbar">
+        <button id="mobileMenu" class="icon-button mobile-menu" type="button" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"></use></svg></button>
+        <div id="viewTitle" class="context-badge"><i></i><span>Workspace ready</span></div>
+        <div class="top-actions"><button id="topSearch" class="icon-button" type="button" aria-label="Search chats" title="Search chats (Ctrl K)"><svg class="icon"><use href="#i-search"></use></svg></button><button id="topSettings" class="icon-button" type="button" aria-label="Open settings" title="Settings"><svg class="icon"><use href="#i-settings"></use></svg></button></div>
+      </header>
+      <section id="workspace" class="workspace" tabindex="-1"></section>
+    </section>
+  </div>
+
+  <div id="uploadMenu" class="upload-menu hidden" role="menu"><button type="button" data-upload="image"><svg class="icon"><use href="#i-image"></use></svg>Upload image</button><button type="button" data-upload="file"><svg class="icon"><use href="#i-file"></use></svg>Upload file</button></div>
+  <input id="imageInput" class="hidden" type="file" accept="image/*" multiple>
+  <input id="fileInput" class="hidden" type="file" multiple>
+  <div id="modalRoot"></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.4" cy="9.1" r="1.45" fill="currentColor"/><path d="m4.5 17 4.8-4.7 3.4 3 2.3-2.2 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.6 3.7h4.8l.6 2.1a7 7 0 0 1 1.5.9l2.1-.6 2.4 4.2-1.5 1.6v1.8l1.5 1.6-2.4 4.2-2.1-.6a7 7 0 0 1-1.5.9l-.6 2.1H9.6L9 19.8a7 7 0 0 1-1.5-.9l-2.1.6L3 15.3l1.5-1.6v-1.8L3 10.3l2.4-4.2 2.1.6A7 7 0 0 1 9 5.8l.6-2.1Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.55"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.3 3.8h5.4l.7 3.2H8.6l.7-3.2ZM6.8 7l.8 13h8.8l.8-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c.7-3.5 3.5-5.5 7.2-5.5s6.5 2 7.2 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.3" cy="15.7" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.9 13.1 7.5-7.5 2.1 2.1-1.5 1.5 1.2 1.2-2.2 2.2-1.2-1.2-3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M8.5 12H18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.3" y="3" width="7.4" height="12.2" rx="3.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 12.2a6.5 6.5 0 0 0 13 0M12 18.7V22M8.5 22h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 4 16 8-16 8 3-8-3-8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m8.4 12.5 6-6a3.4 3.4 0 1 1 4.8 4.8L11 19.5a5 5 0 1 1-7.1-7.1l7.7-7.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.7h8l4 4V20H6V3.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3.7V8h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17H8" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8V4l-2 2A8 8 0 1 0 20 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-thumbup" viewBox="0 0 24 24"><path d="M7 20H4.8V11H7m0 9h8.2a2 2 0 0 0 2-1.6l1.2-6a2 2 0 0 0-2-2.4h-4.1l.7-3.5a2 2 0 0 0-1.6-2.3L10 4l-3 7v9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-thumbdown" viewBox="0 0 24 24"><path d="M17 4h2.2v9H17m0-9H8.8a2 2 0 0 0-2 1.6l-1.2 6a2 2 0 0 0 2 2.4h4.1l-.7 3.5a2 2 0 0 0 1.6 2.3l1.4.2 3-7V4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.7 5.7 2.8 8.7 8.8 9.2-6 .5-8.1 3.5-8.8 9.2-.7-5.7-2.8-8.7-8.8-9.2 6-.5 8.1-3.5 8.8-9.2Z" fill="currentColor"/></symbol>
+  </svg>
+
+  <script>
+  // ==================================================
+  // VURNEX AI — CONFIGURATION
+  // ==================================================
+  // GitHub Pages is public. Keep production credentials on a secure backend proxy,
+  // not in this file. Each optional agent key is stored only in this browser's localStorage.
+  const VURNEX_API_BASE_URL = "";
+  const VURNEX_CONFIG = {
+    apiBaseUrl: VURNEX_API_BASE_URL,
+    agents: {
+      friend: { provider: "", model: "", endpoint: "", apiKey: "" },
+      fastCoder: { provider: "", model: "", endpoint: "", apiKey: "" },
+      promptWriter: { provider: "", model: "", endpoint: "", apiKey: "" },
+      imageGenerator: { provider: "", model: "", endpoint: "", apiKey: "" }
+    }
+  };
+  // Firebase is optional. Fill these from your Firebase web app configuration to enable Google sign-in.
+  const firebaseConfig = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+  const AGENTS = {
+    friend: { name: "Vurnex Friend", description: "Your everyday AI companion", icon: "i-spark", route: "friend" },
+    fastCoder: { name: "Vurnex Fast Coder", description: "Fast coding, debugging and development", icon: "i-file", route: "coder" },
+    promptWriter: { name: "Vurnex Prompt Writer", description: "Create powerful prompts for AI", icon: "i-spark", route: "prompt" },
+    imageGenerator: { name: "Vurnex Image Generator", description: "Generate images from text", icon: "i-image", route: "image" }
+  };
+  const STORAGE = { state: "vurnex-ai-state-v1", config: "vurnex-ai-config-v1", auth: "vurnex-ai-local-session-v1" };
+
+  // ==================================================
+  // VURNEX AI — STATE & LOCAL STORAGE
+  // ==================================================
+  const defaultState = { conversations: [], activeId: null, selectedAgent: "friend", theme: "dark", imageHistory: [] };
+  let state = loadJSON(STORAGE.state, defaultState);
+  state = { ...defaultState, ...state, conversations: Array.isArray(state.conversations) ? state.conversations : [], imageHistory: Array.isArray(state.imageHistory) ? state.imageHistory : [] };
+  let agentConfig = loadJSON(STORAGE.config, JSON.parse(JSON.stringify(VURNEX_CONFIG)));
+  let currentUser = null;
+  let localPreview = false;
+  let pendingAttachments = [];
+  let speechRecognition = null;
+  let isSending = false;
+
+  function loadJSON(key, fallback) { try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; } catch { return fallback; } }
+  function saveState() { localStorage.setItem(STORAGE.state, JSON.stringify(state)); renderSidebar(); }
+  function saveConfig() { localStorage.setItem(STORAGE.config, JSON.stringify(agentConfig)); }
+  function uid() { return (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`); }
+  function escapeHTML(value = "") { return String(value).replace(/[&<>'"]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;" })[char]); }
+  function icon(id, className = "icon") { return `<svg class="${className}" aria-hidden="true"><use href="#${id}"></use></svg>`; }
+  function timeAgo(value) { const seconds = Math.floor((Date.now() - new Date(value).getTime()) / 1000); if (seconds < 60) return "just now"; if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`; if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`; return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(value)); }
+  function getUserLabel() { return currentUser?.displayName?.split(" ")[0] || "there"; }
+  function applyTheme(theme = state.theme) { const resolved = theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : theme; document.documentElement.dataset.theme = resolved; document.documentElement.setAttribute("data-theme-mode", theme); }
+  function toast(message, type = "info") { const el = document.createElement("div"); el.className = `toast ${type}`; el.innerHTML = `${icon(type === "error" ? "i-info" : type === "success" ? "i-check" : "i-spark")}<span>${escapeHTML(message)}</span>`; document.getElementById("toastRegion").append(el); setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(15px)"; setTimeout(() => el.remove(), 220); }, 3600); }
+  function closeFloating() { document.getElementById("profileMenu").classList.add("hidden"); document.getElementById("profileButton").setAttribute("aria-expanded", "false"); document.getElementById("uploadMenu").classList.add("hidden"); document.getElementById("agentMenu")?.classList.add("hidden"); }
+
+  // ==================================================
+  // VURNEX AI — AUTHENTICATION
+  // ==================================================
+  function firebaseIsConfigured() { return [firebaseConfig.apiKey, firebaseConfig.authDomain, firebaseConfig.projectId, firebaseConfig.appId].every(Boolean); }
+  function loadScript(src) { return new Promise((resolve, reject) => { const existing = document.querySelector(`script[src="${src}"]`); if (existing) { existing.addEventListener("load", resolve, { once: true }); existing.addEventListener("error", reject, { once: true }); return; } const script = document.createElement("script"); script.src = src; script.onload = resolve; script.onerror = reject; document.head.append(script); }); }
+  async function ensureFirebase() { if (!firebaseIsConfigured()) throw new Error("Google sign-in has not been configured. Add your Firebase web app values in firebaseConfig first."); if (!window.firebase) { await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"); await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"); } if (!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }
+  async function signInWithGoogle() { const button = document.getElementById("googleSignIn"); button.disabled = true; const original = button.innerHTML; button.innerHTML = `${icon("i-spark")}Connecting…`; try { const auth = await ensureFirebase(); const result = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); currentUser = result.user; localPreview = false; localStorage.removeItem(STORAGE.auth); enterWorkspace(); toast("Signed in with Google", "success"); } catch (error) { toast(error.message || "Google sign-in could not be completed.", "error"); } finally { button.disabled = false; button.innerHTML = original; } }
+  async function signOut() { try { if (currentUser && !localPreview && window.firebase) await firebase.auth().signOut(); } catch (error) { toast(error.message || "Could not sign out.", "error"); return; } currentUser = null; localPreview = false; localStorage.removeItem(STORAGE.auth); document.getElementById("app").classList.add("hidden"); document.getElementById("authPage").classList.remove("hidden"); closeFloating(); toast("Signed out", "success"); }
+  function startLocalPreview() { currentUser = null; localPreview = true; localStorage.setItem(STORAGE.auth, "preview"); enterWorkspace(); toast("Local workspace mode is active", "info"); }
+  function enterWorkspace() { document.getElementById("authPage").classList.add("hidden"); document.getElementById("app").classList.remove("hidden"); updateProfileUI(); renderSidebar(); showHome(); }
+  function updateProfileUI() { const name = currentUser?.displayName || "Local preview"; const email = currentUser?.email || "Not signed in"; const avatar = document.getElementById("profileAvatar"); document.getElementById("profileName").textContent = name; document.getElementById("profileEmail").textContent = email; document.getElementById("signOutLabel").textContent = currentUser ? "Sign out" : "Exit local workspace"; if (currentUser?.photoURL) avatar.innerHTML = `<img src="${escapeHTML(currentUser.photoURL)}" alt="">`; else avatar.textContent = name.split(" ").map(word => word[0]).join("").slice(0, 2).toUpperCase() || "LP"; }
+  async function restoreAuth() { applyTheme(); if (localStorage.getItem(STORAGE.auth) === "preview") { startLocalPreview(); return; } if (!firebaseIsConfigured()) return; try { const auth = await ensureFirebase(); auth.onAuthStateChanged(user => { if (user) { currentUser = user; localPreview = false; enterWorkspace(); } }); } catch { /* Configuration errors stay on the real sign-in screen. */ } }
+
+  // ==================================================
+  // VURNEX AI — CHAT ENGINE
+  // ==================================================
+  function activeConversation() { return state.conversations.find(conversation => conversation.id === state.activeId) || null; }
+  function newConversation() { const conversation = { id: uid(), title: "New conversation", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), agent: state.selectedAgent, messages: [] }; state.conversations.unshift(conversation); state.activeId = conversation.id; saveState(); return conversation; }
+  function startNewChat() { state.activeId = null; pendingAttachments = []; closeFloating(); showHome(); setTimeout(() => document.getElementById("composer")?.focus(), 50); }
+  function openConversation(id) { const conversation = state.conversations.find(item => item.id === id); if (!conversation) return; state.activeId = id; state.selectedAgent = conversation.agent || "friend"; saveState(); showChat(); closeMobileSidebar(); }
+  function deleteConversation(id, event) { event?.stopPropagation(); const conversation = state.conversations.find(item => item.id === id); if (!conversation) return; if (!confirm(`Delete “${conversation.title}”? This only removes it from this browser.`)) return; state.conversations = state.conversations.filter(item => item.id !== id); if (state.activeId === id) state.activeId = null; saveState(); toast("Chat deleted", "success"); if (!state.activeId) showHome(); else showChat(); }
+  function titleFromMessage(text) { const compact = text.replace(/\s+/g, " ").trim(); return compact.length > 44 ? `${compact.slice(0, 44).trim()}…` : compact || "New conversation"; }
+  function addMessage(conversation, role, content, extras = {}) { const message = { id: uid(), role, content, createdAt: new Date().toISOString(), ...extras }; conversation.messages.push(message); conversation.updatedAt = message.createdAt; if (role === "user" && conversation.title === "New conversation") conversation.title = titleFromMessage(content); saveState(); return message; }
+  function renderSidebar() { const list = document.getElementById("chatList"); if (!list) return; const chats = [...state.conversations].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)); list.innerHTML = chats.length ? chats.map(chat => `<button class="chat-item ${chat.id === state.activeId ? "active" : ""}" type="button" data-chat-id="${chat.id}" title="${escapeHTML(chat.title)}">${icon(AGENTS[chat.agent]?.icon || "i-spark")}<span class="chat-label">${escapeHTML(chat.title)}</span><span class="chat-label" style="flex:0;color:var(--soft);font-size:10px">${timeAgo(chat.updatedAt)}</span><span class="chat-delete icon-button" role="button" data-delete-chat="${chat.id}" aria-label="Delete chat">${icon("i-trash")}</span></button>`).join("") : `<div style="padding:13px 11px;color:var(--soft);font-size:12px;line-height:1.45">Your local chats will appear here.</div>`; }
+  function showHome() { state.activeId = null; document.getElementById("viewTitle").innerHTML = `<i></i><span>Workspace ready</span>`; const workspace = document.getElementById("workspace"); workspace.innerHTML = `<section class="welcome"><div class="welcome-copy"><div class="welcome-kicker">${icon("i-spark")} <span>${currentUser ? "Connected workspace" : "Local workspace"}</span></div><h1>Hi ${escapeHTML(getUserLabel())},<br><span class="gradient">what's the plan?</span></h1><p>Ask, build, write, or imagine something new.</p></div><div class="suggestions"><button class="suggestion" type="button" data-suggestion="Help me plan my week">${icon("i-spark")}Plan my week</button><button class="suggestion" type="button" data-suggestion="Help me debug this code">${icon("i-file")}Debug a problem</button><button class="suggestion" type="button" data-suggestion="Turn my idea into a better prompt">${icon("i-spark")}Refine an idea</button><button class="suggestion" type="button" data-suggestion="Create a cinematic image prompt">${icon("i-image")}Create an image</button></div>${composerHTML()}</section>`; document.getElementById("workspace").scrollTop = 0; bindComposer(); renderSidebar(); }
+  function showChat() { const conversation = activeConversation(); if (!conversation) { showHome(); return; } document.getElementById("viewTitle").innerHTML = `<i></i><span>${escapeHTML(AGENTS[conversation.agent]?.name || "Vurnex AI")}</span>`; const workspace = document.getElementById("workspace"); workspace.innerHTML = `<section class="chat-view"><div class="chat-header"><span class="chat-agent-chip">${icon(AGENTS[conversation.agent]?.icon || "i-spark")} ${escapeHTML(AGENTS[conversation.agent]?.name || "Vurnex AI")}</span><span style="color:var(--soft);font-size:11px">${escapeHTML(conversation.title)}</span></div><div id="messages" class="messages">${conversation.messages.map(renderMessage).join("")}</div></section><div class="chat-composer">${composerHTML()}</div>`; bindComposer(); renderSidebar(); requestAnimationFrame(() => { workspace.scrollTop = workspace.scrollHeight; }); }
+  function composerHTML() { const agent = AGENTS[state.selectedAgent]; return `<div class="prompt-shell"><div id="attachmentRow" class="attachment-row">${attachmentsHTML()}</div><textarea id="composer" class="composer-text" aria-label="Ask Vurnex AI" rows="1" placeholder="Ask Vurnex AI…"></textarea><div class="composer-controls"><button id="attachButton" class="control-btn" type="button" aria-label="Attach files" title="Attach files">${icon("i-plus")}</button><div class="spacer"></div><div class="agent-wrap"><button id="agentTrigger" class="control-btn agent-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">${icon(agent.icon)}<span>${escapeHTML(agent.name)}</span>${icon("i-chevron")}</button><div id="agentMenu" class="agent-menu hidden" role="listbox" aria-label="Choose Vurnex agent">${agentOptionsHTML()}</div></div><button id="micButton" class="control-btn" type="button" aria-label="Voice input" title="Voice input">${icon("i-mic")}</button><button id="sendButton" class="control-btn send-btn" type="button" aria-label="Send message" title="Send">${icon("i-send")}</button></div></div><p class="composer-help">Enter to send · Shift + Enter for a new line</p>`; }
+  function agentOptionsHTML() { return Object.entries(AGENTS).map(([id, agent]) => `<button class="agent-option ${state.selectedAgent === id ? "selected" : ""}" type="button" role="option" aria-selected="${state.selectedAgent === id}" data-agent="${id}"><span class="agent-icon">${icon(agent.icon)}</span><span class="agent-info"><span class="agent-name">${escapeHTML(agent.name)}</span><span class="agent-desc">${escapeHTML(agent.description)}</span></span>${state.selectedAgent === id ? `<span class="agent-check">${icon("i-check")}</span>` : ""}</button>`).join(""); }
+  function attachmentsHTML() { return pendingAttachments.map((attachment, index) => `<div class="attachment"><span class="attachment-thumb">${attachment.preview ? `<img src="${attachment.preview}" alt="">` : icon("i-file")}</span><span class="attachment-name">${escapeHTML(attachment.file.name)}</span><button class="icon-button" type="button" aria-label="Remove ${escapeHTML(attachment.file.name)}" data-remove-attachment="${index}">${icon("i-close")}</button></div>`).join(""); }
+  function bindComposer() { const composer = document.getElementById("composer"); if (!composer) return; composer.addEventListener("input", () => { composer.style.height = "auto"; composer.style.height = `${Math.min(composer.scrollHeight, 170)}px`; }); composer.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }); document.getElementById("sendButton").addEventListener("click", sendMessage); document.getElementById("attachButton").addEventListener("click", openUploadMenu); document.getElementById("micButton").addEventListener("click", toggleVoiceInput); document.getElementById("agentTrigger").addEventListener("click", event => { event.stopPropagation(); const menu = document.getElementById("agentMenu"); menu.classList.toggle("hidden"); event.currentTarget.setAttribute("aria-expanded", String(!menu.classList.contains("hidden"))); }); document.getElementById("agentMenu").addEventListener("click", event => { const button = event.target.closest("[data-agent]"); if (!button) return; state.selectedAgent = button.dataset.agent; const conv = activeConversation(); if (conv && !conv.messages.length) conv.agent = state.selectedAgent; saveState(); if (state.selectedAgent === "imageGenerator" && !activeConversation()) showImageStudio(); else if (activeConversation()) showChat(); else showHome(); }); document.getElementById("attachmentRow").addEventListener("click", event => { const button = event.target.closest("[data-remove-attachment]"); if (!button) return; const [removed] = pendingAttachments.splice(Number(button.dataset.removeAttachment), 1); if (removed?.preview) URL.revokeObjectURL(removed.preview); document.getElementById("attachmentRow").innerHTML = attachmentsHTML(); }); }
+  async function sendMessage() { if (isSending) return; const composer = document.getElementById("composer"); const text = composer?.value.trim(); if (!text) { toast("Write a message before sending.", "error"); composer?.focus(); return; } if (state.selectedAgent === "imageGenerator" && !activeConversation()) { showImageStudio(); setTimeout(() => { const prompt = document.getElementById("imagePrompt"); if (prompt) { prompt.value = text; prompt.focus(); } }, 0); return; }
+    let conversation = activeConversation(); if (!conversation) conversation = newConversation(); conversation.agent = state.selectedAgent; const attachments = pendingAttachments.map(item => ({ name: item.file.name, type: item.file.type, size: item.file.size })); addMessage(conversation, "user", text, { attachments }); pendingAttachments.forEach(item => item.preview && URL.revokeObjectURL(item.preview)); pendingAttachments = []; composer.value = ""; isSending = true; showChat(); addTyping(); try { const response = await routeAgentMessage(conversation, text, attachments); removeTyping(); if (response) addMessage(conversation, "assistant", response.content, { backend: true, code: response.code || false }); else addMessage(conversation, "system", disconnectedMessage(state.selectedAgent, attachments.length)); } catch (error) { removeTyping(); addMessage(conversation, "system", `Vurnex could not reach the configured backend. ${error.message || "Please check your endpoint and try again."}`); } finally { isSending = false; showChat(); }
+  }
+  function addTyping() { const messages = document.getElementById("messages"); if (!messages) return; messages.insertAdjacentHTML("beforeend", `<div id="typing" class="typing" aria-live="polite"><span></span><span></span><span></span><span>Contacting your configured AI endpoint…</span></div>`); document.getElementById("workspace").scrollTop = document.getElementById("workspace").scrollHeight; }
+  function removeTyping() { document.getElementById("typing")?.remove(); }
+  function disconnectedMessage(agentId, attachmentCount) { const feature = agentId === "imageGenerator" ? "Image generation is not connected." : "Vurnex AI is not connected to an AI backend yet."; const attachmentNote = attachmentCount ? " Attachments are visible in this chat but were not uploaded or analyzed." : ""; return `${feature} Configure a secure backend URL and this agent’s endpoint in Settings → AI Configuration.${attachmentNote}`; }
+
+  // ==================================================
+  // VURNEX AI — API ENGINE
+  // ==================================================
+  function getAgentEndpoint(agentId) { const config = agentConfig.agents?.[agentId] || {}; const base = agentConfig.apiBaseUrl || VURNEX_API_BASE_URL; const endpoint = config.endpoint || ""; if (!endpoint) return ""; return /^https?:\/\//i.test(endpoint) ? endpoint : `${base.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`; }
+  async function callAgent(agentId, messages, attachments = []) { const config = agentConfig.agents?.[agentId] || {}; const endpoint = getAgentEndpoint(agentId); if (!endpoint) return null; const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 45000); try { const headers = { "Content-Type": "application/json" }; if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`; const response = await fetch(endpoint, { method: "POST", headers, signal: controller.signal, body: JSON.stringify({ agent: agentId, model: config.model || undefined, messages, attachments }) }); if (!response.ok) throw new Error(`The backend returned ${response.status}.`); const data = await response.json(); const content = data.content || data.message || data.output?.text || data.choices?.[0]?.message?.content; if (typeof content !== "string" || !content.trim()) throw new Error("The backend response did not include message content."); return { content, code: agentId === "fastCoder" }; } finally { clearTimeout(timer); } }
+  function sendFriendMessage(messages, attachments) { return callAgent("friend", messages, attachments); }
+  function sendCoderMessage(messages, attachments) { return callAgent("fastCoder", messages, attachments); }
+  function generatePrompt(messages, attachments) { return callAgent("promptWriter", messages, attachments); }
+  function generateImage(messages, attachments) { return callAgent("imageGenerator", messages, attachments); }
+  async function routeAgentMessage(conversation, text, attachments) { const context = conversation.messages.filter(message => message.role !== "system").map(message => ({ role: message.role, content: message.content })); if (conversation.agent === "friend") return sendFriendMessage(context, attachments); if (conversation.agent === "fastCoder") return sendCoderMessage(context, attachments); if (conversation.agent === "promptWriter") return generatePrompt(context, attachments); return generateImage(context, attachments); }
+  async function testConnection(agentId, button) { const endpoint = getAgentEndpoint(agentId); if (!endpoint) { toast("Add an endpoint before testing this connection.", "error"); return; } const original = button.innerHTML; button.disabled = true; button.textContent = "Testing…"; const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 12000); try { const config = agentConfig.agents[agentId]; const headers = {}; if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`; const response = await fetch(endpoint, { method: "OPTIONS", headers, signal: controller.signal }); if (response.ok || response.status === 405) toast("Endpoint responded. Verify its API contract before use.", "success"); else throw new Error(`The endpoint returned ${response.status}.`); } catch (error) { toast(error.name === "AbortError" ? "Connection test timed out." : `API connection failed: ${error.message}`, "error"); } finally { clearTimeout(timer); button.disabled = false; button.innerHTML = original; } }
+
+  // ==================================================
+  // VURNEX AI — SAFE MARKDOWN & MESSAGE ACTIONS
+  // ==================================================
+  function inlineMarkdown(source) { let safe = escapeHTML(source); safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>"); safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); safe = safe.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>"); safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'); return safe; }
+  function renderTable(lines) { const rows = lines.filter(line => !/^\|?\s*:?-{3,}/.test(line.trim())).map(line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell => inlineMarkdown(cell.trim()))); if (rows.length < 2) return lines.map(line => `<p>${inlineMarkdown(line)}</p>`).join(""); return `<table><thead><tr>${rows[0].map(cell => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+  function markdownToHTML(markdown) { const codeBlocks = []; let source = String(markdown || "").replace(/```([\w+-]*)\n?([\s\S]*?)```/g, (_, language, code) => { const index = codeBlocks.push({ language: language || "code", code }) - 1; return `@@CODE${index}@@`; }); const chunks = source.split(/\n{2,}/); const html = chunks.map(chunk => { const lines = chunk.split("\n"); if (/^@@CODE\d+@@$/.test(chunk.trim())) return chunk.trim(); if (lines.every(line => /^\s*[-*+]\s+/.test(line))) return `<ul>${lines.map(line => `<li>${inlineMarkdown(line.replace(/^\s*[-*+]\s+/, ""))}</li>`).join("")}</ul>`; if (lines.every(line => /^\s*\d+\.\s+/.test(line))) return `<ol>${lines.map(line => `<li>${inlineMarkdown(line.replace(/^\s*\d+\.\s+/, ""))}</li>`).join("")}</ol>`; if (lines.every(line => /^\s*>/.test(line))) return `<blockquote>${lines.map(line => inlineMarkdown(line.replace(/^\s*>\s?/, ""))).join("<br>")}</blockquote>`; if (lines.some(line => /^\|.*\|\s*$/.test(line)) && lines.length >= 2) return renderTable(lines); const heading = chunk.match(/^(#{1,3})\s+(.+)$/); if (heading) return `<h${heading[1].length}>${inlineMarkdown(heading[2])}</h${heading[1].length}>`; return `<p>${lines.map(inlineMarkdown).join("<br>")}</p>`; }).join(""); return html.replace(/@@CODE(\d+)@@/g, (_, index) => { const block = codeBlocks[Number(index)]; return `<div class="code-block"><div class="code-head"><span>${escapeHTML(block.language)}</span><span class="code-actions"><button type="button" data-copy-code="${Number(index)}">${icon("i-copy")}Copy</button><button type="button" data-download-code="${Number(index)}">${icon("i-download")}Download</button></span></div><pre data-code="${Number(index)}">${escapeHTML(block.code)}</pre></div>`; }); }
+  function renderMessage(message) { const title = message.role === "user" ? "You" : message.role === "system" ? "Connection status" : AGENTS[activeConversation()?.agent || state.selectedAgent]?.name || "Vurnex AI"; const attachmentMarkup = message.attachments?.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${message.attachments.map(file => `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-size:10px">${icon("i-file")} ${escapeHTML(file.name)}</span>`).join("")}</div>` : ""; const actions = message.role === "assistant" ? `<div class="message-actions"><button type="button" data-copy-message="${message.id}">${icon("i-copy")}Copy</button><button type="button" data-regenerate="${message.id}">${icon("i-refresh")}Regenerate</button><button type="button" data-rate="good" title="Good response">${icon("i-thumbup")}</button><button type="button" data-rate="bad" title="Bad response">${icon("i-thumbdown")}</button><button type="button" data-more-message="${message.id}">${icon("i-more")}More</button></div>` : ""; return `<article class="message ${message.role}" data-message-id="${message.id}"><div class="message-label">${message.role === "assistant" ? `<span class="agent-icon" style="width:24px;height:24px;border-radius:7px">${icon(AGENTS[activeConversation()?.agent || state.selectedAgent]?.icon || "i-spark")}</span>` : ""}<span>${escapeHTML(title)}</span></div><div class="message-content">${message.role === "assistant" ? markdownToHTML(message.content) : `<p>${escapeHTML(message.content).replace(/\n/g, "<br>")}</p>`}${attachmentMarkup}</div>${actions}</article>`; }
+  async function copyText(text, success = "Copied to clipboard") { try { await navigator.clipboard.writeText(text); toast(success, "success"); } catch { toast("Copy is not available in this browser.", "error"); } }
+  function downloadText(name, text) { const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 300); toast("Download started", "success"); }
+  function handleMessageAction(event) { const copyCode = event.target.closest("[data-copy-code]"); const downloadCode = event.target.closest("[data-download-code]"); const copyMessage = event.target.closest("[data-copy-message]"); const regenerate = event.target.closest("[data-regenerate]"); const rate = event.target.closest("[data-rate]"); const more = event.target.closest("[data-more-message]"); if (copyCode) { const pre = copyCode.closest(".code-block").querySelector("pre"); copyText(pre.textContent, "Code copied to clipboard"); } else if (downloadCode) { const pre = downloadCode.closest(".code-block").querySelector("pre"); downloadText("vurnex-code.txt", pre.textContent); } else if (copyMessage) { const message = findMessage(copyMessage.dataset.copyMessage); if (message) copyText(message.content); } else if (regenerate) { regenerateLastResponse(regenerate.dataset.regenerate); } else if (rate) toast(rate.dataset.rate === "good" ? "Thanks for the feedback." : "Feedback recorded locally.", "success"); else if (more) toast("More response options will appear when a backend supports them.", "info"); }
+  function findMessage(id) { return activeConversation()?.messages.find(message => message.id === id); }
+  async function regenerateLastResponse(messageId) { const conversation = activeConversation(); const index = conversation?.messages.findIndex(message => message.id === messageId); if (index === undefined || index < 1) return; const previousUser = [...conversation.messages.slice(0, index)].reverse().find(message => message.role === "user"); if (!previousUser) return; conversation.messages.splice(index, 1); saveState(); isSending = true; showChat(); addTyping(); try { const response = await routeAgentMessage(conversation, previousUser.content, previousUser.attachments || []); removeTyping(); if (response) addMessage(conversation, "assistant", response.content, { backend: true, code: response.code || false }); else addMessage(conversation, "system", disconnectedMessage(conversation.agent)); } catch (error) { removeTyping(); addMessage(conversation, "system", `Regeneration failed. ${error.message || "Check your backend configuration."}`); } finally { isSending = false; showChat(); } }
+
+  // ==================================================
+  // VURNEX AI — IMAGE GENERATOR
+  // ==================================================
+  function showImageStudio() { document.getElementById("viewTitle").innerHTML = `<i></i><span>Image Studio</span>`; document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.hasAttribute("data-show-images"))); const workspace = document.getElementById("workspace"); workspace.innerHTML = `<section class="image-studio"><div class="studio-title"><div><div class="welcome-kicker">${icon("i-image")} <span>Vurnex Image Studio</span></div><h1>Make an image from an idea.</h1><p>Describe the scene, choose a style, and send it to your configured image endpoint.</p></div></div><div class="studio-layout"><section class="studio-card"><h2>Generate image</h2><label class="form-label" for="imagePrompt">Prompt</label><textarea id="imagePrompt" class="field" placeholder="A quiet reading room on a rainy night…"></textarea><label class="form-label" for="imageStyle">Style</label><select id="imageStyle" class="field-select"><option>Cinematic</option><option>Editorial</option><option>3D illustration</option><option>Watercolor</option><option>Minimal product photo</option></select><span class="form-label">Aspect ratio</span><div id="ratioGrid" class="ratio-grid">${["1:1", "16:9", "9:16", "4:3", "3:4"].map((ratio, index) => `<button class="ratio ${index === 0 ? "selected" : ""}" type="button" data-ratio="${ratio}">${ratio}</button>`).join("")}</div><button id="generateImage" class="primary-btn" type="button">${icon("i-spark")}Generate image</button></section><section class="studio-card gallery-panel"><div class="gallery-head"><h2>Recent generations</h2><span>${state.imageHistory.length} saved locally</span></div><div id="imageGallery">${imageGalleryHTML()}</div></section></div></section>`; document.getElementById("ratioGrid").addEventListener("click", event => { const button = event.target.closest("[data-ratio]"); if (!button) return; document.querySelectorAll("[data-ratio]").forEach(item => item.classList.toggle("selected", item === button)); }); document.getElementById("generateImage").addEventListener("click", requestImage); }
+  function imageGalleryHTML() { if (!state.imageHistory.length) return `<div class="empty-gallery"><div>${icon("i-image")}<p>No generations yet. Connect your Vurnex Image Generator endpoint to bring ideas to life here.</p></div></div>`; return `<div class="image-grid">${state.imageHistory.map(image => `<article class="image-card"><img src="${escapeHTML(image.url)}" alt="Generated image"><div class="image-caption">${escapeHTML(image.prompt)}</div><div class="image-card-actions"><button type="button" data-download-image="${image.id}">Download</button><button type="button" data-regenerate-image="${image.id}">Regenerate</button><button type="button" data-copy-image-prompt="${image.id}">Copy prompt</button></div></article>`).join("")}</div>`; }
+  async function requestImage() { const prompt = document.getElementById("imagePrompt").value.trim(); if (!prompt) { toast("Describe the image you want to create.", "error"); return; } const config = agentConfig.agents.imageGenerator || {}; const endpoint = getAgentEndpoint("imageGenerator"); if (!endpoint) { toast("Image generation is not connected. Add an endpoint in AI Configuration.", "error"); return; } const button = document.getElementById("generateImage"); const original = button.innerHTML; button.disabled = true; button.innerHTML = `${icon("i-spark")}Generating…`; try { const ratio = document.querySelector("[data-ratio].selected")?.dataset.ratio || "1:1"; const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 70000); const headers = { "Content-Type": "application/json" }; if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`; const response = await fetch(endpoint, { method: "POST", headers, signal: controller.signal, body: JSON.stringify({ agent: "imageGenerator", prompt, style: document.getElementById("imageStyle").value, aspectRatio: ratio, model: config.model || undefined }) }); clearTimeout(timer); if (!response.ok) throw new Error(`The backend returned ${response.status}.`); const data = await response.json(); const url = data.url || data.imageUrl || data.images?.[0]?.url; if (!url || typeof url !== "string") throw new Error("The endpoint did not return an image URL."); state.imageHistory.unshift({ id: uid(), url, prompt, createdAt: new Date().toISOString() }); saveState(); document.getElementById("imageGallery").innerHTML = imageGalleryHTML(); toast("Image added to local history", "success"); } catch (error) { toast(error.name === "AbortError" ? "Image request timed out." : `Image generation failed: ${error.message}`, "error"); } finally { button.disabled = false; button.innerHTML = original; } }
+  function handleImageAction(event) { const download = event.target.closest("[data-download-image]"); const regenerate = event.target.closest("[data-regenerate-image]"); const copy = event.target.closest("[data-copy-image-prompt]"); if (download) { const image = state.imageHistory.find(item => item.id === download.dataset.downloadImage); if (image) { const link = document.createElement("a"); link.href = image.url; link.download = "vurnex-image"; link.target = "_blank"; link.rel = "noopener"; link.click(); } } else if (regenerate) { const image = state.imageHistory.find(item => item.id === regenerate.dataset.regenerateImage); if (image) { document.getElementById("imagePrompt").value = image.prompt; requestImage(); } } else if (copy) { const image = state.imageHistory.find(item => item.id === copy.dataset.copyImagePrompt); if (image) copyText(image.prompt, "Image prompt copied"); } }
+
+  // ==================================================
+  // VURNEX AI — SETTINGS
+  // ==================================================
+  function openModal(kind = "settings", tab = "account") { const root = document.getElementById("modalRoot"); if (kind === "search") { root.innerHTML = `<div class="modal-layer" data-close-modal><section class="modal" role="dialog" aria-modal="true" aria-labelledby="searchTitle"><header class="modal-head"><h2 id="searchTitle">Search chats</h2><button class="icon-button" type="button" data-close-modal aria-label="Close search">${icon("i-close")}</button></header><div class="modal-body"><div class="search-input-wrap">${icon("i-search")}<input id="searchInput" type="search" autocomplete="off" placeholder="Search titles and messages" aria-label="Search titles and messages"><button id="clearSearch" class="icon-button" type="button" aria-label="Clear search">${icon("i-close")}</button></div><div id="searchResults" class="search-results"></div></div></section></div>`; renderSearchResults(""); setTimeout(() => document.getElementById("searchInput")?.focus(), 30); document.getElementById("searchInput").addEventListener("input", event => renderSearchResults(event.target.value)); return;}
+                                                          root.innerHTML = `<div class="modal-layer" data-close-modal><section class="modal wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><header class="modal-head"><div><h2 id="settingsTitle">Settings</h2></div><button class="icon-button" type="button" data-close-modal aria-label="Close settings">${icon("i-close")}</button></header><div class="settings-layout"><nav class="settings-tabs" aria-label="Settings sections">${[["account","Account"],["appearance","Appearance"],["agents","AI Agents"],["configuration","AI Configuration"],["chat","Chat"],["privacy","Privacy"],["about","About"]].map(([id, label]) => `<button class="settings-tab ${tab === id ? "active" : ""}" type="button" data-settings-tab="${id}">${label}</button>`).join("")}</nav><div class="settings-content">${settingsPanes(tab)}</div></div></section></div>`; }
+  function settingsPanes(active) { const pane = (id, html) => `<section class="settings-pane ${active === id ? "active" : ""}" data-settings-pane="${id}">${html}</section>`; return pane("account", `<h3>Account</h3><p>Google is the only sign-in option. Your account is managed by Firebase Authentication when configured.</p><div class="settings-row"><div><span class="setting-name">${escapeHTML(currentUser?.displayName || "Local workspace")}</span><span class="setting-detail">${escapeHTML(currentUser?.email || "You are using this browser without a Google sign-in.")}</span></div>${currentUser ? `<button id="settingsSignOut" class="small-btn" type="button">Sign out</button>` : `<button id="settingsGoogle" class="small-btn" type="button">Continue with Google</button>`}</div>`)
+    + pane("appearance", `<h3>Appearance</h3><p>Choose how Vurnex AI should look on this device.</p><div class="settings-row"><div><span class="setting-name">Color theme</span><span class="setting-detail">Saved locally and applied instantly.</span></div><div class="theme-pills">${["dark", "light", "system"].map(theme => `<button class="theme-pill ${state.theme === theme ? "selected" : ""}" type="button" data-theme-choice="${theme}">${theme[0].toUpperCase() + theme.slice(1)}</button>`).join("")}</div></div>`)
+    + pane("agents", `<h3>AI agents</h3><p>Choose a purpose-built Vurnex agent from the composer whenever you begin a conversation.</p>${Object.values(AGENTS).map(agent => `<div class="settings-row"><div><span class="setting-name">${icon(agent.icon)} ${escapeHTML(agent.name)}</span><span class="setting-detail">${escapeHTML(agent.description)}</span></div><button class="small-btn" type="button" data-select-settings-agent="${Object.entries(AGENTS).find(([, value]) => value === agent)?.[0]}">Use agent</button></div>`).join("")}`)
+    + pane("configuration", `<h3>AI Configuration</h3><p>Connect each agent to a secure backend endpoint. Configuration is saved only in this browser.</p><div class="security-note">${icon("i-info")}<span>Never expose private production API keys in client-side code. For GitHub Pages deployments, use a secure backend proxy.</span></div><div class="api-cards">${Object.entries(AGENTS).map(([id, agent]) => apiCardHTML(id, agent)).join("")}</div>`)
+    + pane("chat", `<h3>Chat</h3><p>Vurnex keeps chat history in this browser until you delete it.</p><div class="settings-row"><div><span class="setting-name">Local chat history</span><span class="setting-detail">${state.conversations.length} conversation${state.conversations.length === 1 ? "" : "s"} stored on this device.</span></div><button id="clearHistorySettings" class="small-btn" type="button">Clear history</button></div>`)
+    + pane("privacy", `<h3>Privacy</h3><p>Vurnex AI does not manufacture outputs when a provider is unconfigured.</p><div class="settings-row"><div><span class="setting-name">Connection behavior</span><span class="setting-detail">Messages are sent only to the endpoint you configure for the selected agent.</span></div></div><div class="settings-row"><div><span class="setting-name">Attachments</span><span class="setting-detail">Attachments are listed in the UI. They are not uploaded or analyzed unless your backend explicitly supports the metadata contract.</span></div></div>`)
+    + pane("about", `<h3>About Vurnex AI</h3><p>Vurnex AI is a configurable, single-file client workspace designed for static hosting.</p><div class="settings-row"><div><span class="setting-name">Version</span><span class="setting-detail">Vurnex AI 1.0.0 · GitHub Pages-ready</span></div></div><div class="settings-row"><div><span class="setting-name">Backend contract</span><span class="setting-detail">Chat endpoints receive <code>{ agent, model, messages, attachments }</code> and return <code>{ content }</code>. Image endpoints return <code>{ url }</code>.</span></div></div>`); }
+  function apiCardHTML(id, agent) { const config = agentConfig.agents?.[id] || {}; return `<article class="api-card" data-api-card="${id}"><div class="api-card-head"><span class="agent-icon">${icon(agent.icon)}</span><div><h4>${escapeHTML(agent.name)}</h4><span>${escapeHTML(agent.description)}</span></div></div><div class="api-fields"><div class="api-field"><label for="provider-${id}">Provider</label><input id="provider-${id}" data-api-field="provider" value="${escapeHTML(config.provider || "")}" placeholder="e.g. OpenAI-compatible"></div><div class="api-field"><label for="model-${id}">Model</label><input id="model-${id}" data-api-field="model" value="${escapeHTML(config.model || "")}" placeholder="Your model name"></div><div class="api-field full"><label for="endpoint-${id}">Endpoint</label><input id="endpoint-${id}" data-api-field="endpoint" value="${escapeHTML(config.endpoint || "")}" placeholder="https://your-secure-proxy.example/ai"></div><div class="api-field full"><label for="key-${id}">API key</label><div class="password-wrap"><input id="key-${id}" type="password" autocomplete="off" data-api-field="apiKey" value="${escapeHTML(config.apiKey || "")}" placeholder="Stored locally only"><button type="button" data-toggle-key="key-${id}">Show</button></div></div></div><div class="api-actions"><button class="small-btn" type="button" data-test-agent="${id}">Test connection</button><button class="small-btn save" type="button" data-save-agent="${id}">Save</button></div></article>`; }
+  function renderSearchResults(query) { const root = document.getElementById("searchResults"); if (!root) return; const value = query.trim().toLowerCase(); const conversations = [...state.conversations].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)); const results = value ? conversations.filter(chat => chat.title.toLowerCase().includes(value) || chat.messages.some(message => String(message.content).toLowerCase().includes(value))) : conversations.slice(0, 8); root.innerHTML = results.length ? `<div class="result-group">${value ? "Results" : "Recent chats"}</div>${results.map(chat => { const match = chat.messages.find(message => message.content.toLowerCase().includes(value)); return `<button class="search-result" type="button" data-search-chat="${chat.id}"><strong>${escapeHTML(chat.title)}</strong><span>${escapeHTML(value && match ? match.content : `${AGENTS[chat.agent]?.name || "Vurnex AI"} · ${timeAgo(chat.updatedAt)}`)}</span></button>`; }).join("")}` : `<div class="search-empty">${value ? "No conversations match that search." : "No saved chats yet."}</div>`; }
+  function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
+  function handleModalClick(event) { if (event.target.matches("[data-close-modal]")) { closeModal(); return; } const tab = event.target.closest("[data-settings-tab]"); const theme = event.target.closest("[data-theme-choice]"); const selectAgent = event.target.closest("[data-select-settings-agent]"); const save = event.target.closest("[data-save-agent]"); const test = event.target.closest("[data-test-agent]"); const toggleKey = event.target.closest("[data-toggle-key]"); const searchChat = event.target.closest("[data-search-chat]"); if (event.target.id === "clearSearch") { document.getElementById("searchInput").value = ""; renderSearchResults(""); document.getElementById("searchInput").focus(); } else if (tab) { document.querySelectorAll("[data-settings-tab]").forEach(item => item.classList.toggle("active", item === tab)); document.querySelectorAll("[data-settings-pane]").forEach(item => item.classList.toggle("active", item.dataset.settingsPane === tab.dataset.settingsTab)); } else if (theme) { state.theme = theme.dataset.themeChoice; applyTheme(); saveState(); document.querySelectorAll("[data-theme-choice]").forEach(item => item.classList.toggle("selected", item === theme)); toast("Appearance saved", "success"); } else if (selectAgent) { state.selectedAgent = selectAgent.dataset.selectSettingsAgent; saveState(); closeModal(); state.activeId ? showChat() : showHome(); toast(`${AGENTS[state.selectedAgent].name} selected`, "success"); } else if (save) { saveAgentConfig(save.dataset.saveAgent); } else if (test) { saveAgentConfig(test.dataset.testAgent, true); testConnection(test.dataset.testAgent, test); } else if (toggleKey) { const field = document.getElementById(toggleKey.dataset.toggleKey); field.type = field.type === "password" ? "text" : "password"; toggleKey.textContent = field.type === "password" ? "Show" : "Hide"; } else if (searchChat) { closeModal(); openConversation(searchChat.dataset.searchChat); } else if (event.target.id === "settingsSignOut") signOut(); else if (event.target.id === "settingsGoogle") { closeModal(); signInWithGoogle(); } else if (event.target.id === "clearHistorySettings") clearHistory(); }
+  function saveAgentConfig(agentId, quiet = false) { const card = document.querySelector(`[data-api-card="${agentId}"]`); if (!card) return; agentConfig.agents[agentId] = agentConfig.agents[agentId] || {}; card.querySelectorAll("[data-api-field]").forEach(field => { agentConfig.agents[agentId][field.dataset.apiField] = field.value.trim(); }); saveConfig(); if (!quiet) toast(`${AGENTS[agentId].name} configuration saved locally`, "success"); }
+
+  // ==================================================
+  // VURNEX AI — UI CONTROLS & INITIALIZATION
+  // ==================================================
+  function openUploadMenu(event) { const menu = document.getElementById("uploadMenu"); const rect = event.currentTarget.getBoundingClientRect(); menu.style.left = `${Math.max(8, rect.left)}px`; menu.style.top = `${Math.max(8, rect.top - 92)}px`; menu.classList.toggle("hidden"); }
+  function addFiles(files) { const valid = [...files].filter(file => { if (file.size > 10 * 1024 * 1024) { toast(`${file.name} is larger than 10 MB and was skipped.`, "error"); return false; } return true; }); valid.forEach(file => pendingAttachments.push({ file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : "" })); const row = document.getElementById("attachmentRow"); if (row) row.innerHTML = attachmentsHTML(); if (valid.length) toast(`${valid.length} attachment${valid.length === 1 ? "" : "s"} added. Files are not uploaded until your backend supports them.`, "info"); }
+  function toggleVoiceInput() { const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Recognition) { toast("Voice input is not supported in this browser.", "error"); return; } const button = document.getElementById("micButton"); if (speechRecognition) { speechRecognition.stop(); return; } speechRecognition = new Recognition(); speechRecognition.lang = navigator.language || "en-US"; speechRecognition.interimResults = true; speechRecognition.continuous = false; const initial = document.getElementById("composer").value; speechRecognition.onstart = () => { button.classList.add("recording"); button.setAttribute("aria-label", "Stop recording"); toast("Listening…", "info"); }; speechRecognition.onresult = event => { const transcript = [...event.results].map(result => result[0].transcript).join(""); const composer = document.getElementById("composer"); composer.value = `${initial}${initial ? " " : ""}${transcript}`; composer.dispatchEvent(new Event("input")); }; speechRecognition.onerror = event => { if (event.error !== "aborted") toast(`Voice input error: ${event.error}.`, "error"); }; speechRecognition.onend = () => { button.classList.remove("recording"); button.setAttribute("aria-label", "Voice input"); speechRecognition = null; }; speechRecognition.start(); }
+  function clearHistory() { if (!state.conversations.length) { toast("There are no chats to clear.", "info"); return; } if (!confirm("Clear all chats saved in this browser? This cannot be undone.")) return; state.conversations = []; state.activeId = null; saveState(); closeModal(); showHome(); toast("Local chat history cleared", "success"); }
+  function closeMobileSidebar() { document.getElementById("sidebar").classList.remove("mobile-open"); document.getElementById("backdrop").classList.remove("show"); }
+  function globalClick(event) { const chat = event.target.closest("[data-chat-id]"); const deleteChat = event.target.closest("[data-delete-chat]"); const suggestion = event.target.closest("[data-suggestion]"); const agent = event.target.closest("[data-agent]"); if (deleteChat) deleteConversation(deleteChat.dataset.deleteChat, event); else if (chat) openConversation(chat.dataset.chatId); else if (suggestion) { const composer = document.getElementById("composer"); if (composer) { composer.value = suggestion.dataset.suggestion; composer.dispatchEvent(new Event("input")); composer.focus(); } } else if (!agent && !event.target.closest(".agent-wrap")) document.getElementById("agentMenu")?.classList.add("hidden"); handleMessageAction(event); handleImageAction(event); }
+  document.getElementById("googleSignIn").addEventListener("click", signInWithGoogle);
+  document.getElementById("previewWorkspace").addEventListener("click", startLocalPreview);
+  document.getElementById("newChat").addEventListener("click", startNewChat);
+  document.getElementById("topSearch").addEventListener("click", () => openModal("search"));
+  document.getElementById("topSettings").addEventListener("click", () => openModal("settings"));
+  document.querySelectorAll("[data-open-search]").forEach(button => button.addEventListener("click", () => openModal("search")));
+  document.querySelectorAll("[data-open-settings]").forEach(button => button.addEventListener("click", () => openModal("settings")));
+  document.querySelectorAll("[data-open-config]").forEach(button => button.addEventListener("click", () => openModal("settings", "configuration")));
+  document.querySelectorAll("[data-show-images]").forEach(button => button.addEventListener("click", () => { closeMobileSidebar(); showImageStudio(); }));
+  document.querySelectorAll("[data-go-home]").forEach(button => button.addEventListener("click", event => { event.preventDefault(); startNewChat(); }));
+  document.getElementById("sidebarCollapse").addEventListener("click", () => { const sidebar = document.getElementById("sidebar"); sidebar.classList.toggle("collapsed"); const collapsed = sidebar.classList.contains("collapsed"); document.getElementById("sidebarCollapse").setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar"); });
+  document.getElementById("mobileMenu").addEventListener("click", () => { document.getElementById("sidebar").classList.add("mobile-open"); document.getElementById("backdrop").classList.add("show"); });
+  document.getElementById("backdrop").addEventListener("click", closeMobileSidebar);
+  document.getElementById("clearHistory").addEventListener("click", clearHistory);
+  document.getElementById("profileButton").addEventListener("click", event => { event.stopPropagation(); const menu = document.getElementById("profileMenu"); menu.classList.toggle("hidden"); event.currentTarget.setAttribute("aria-expanded", String(!menu.classList.contains("hidden"))); });
+  document.getElementById("signOut").addEventListener("click", signOut);
+  document.querySelector("[data-profile]").addEventListener("click", () => openModal("settings", "account"));
+  document.getElementById("uploadMenu").addEventListener("click", event => { const button = event.target.closest("[data-upload]"); if (!button) return; document.getElementById(button.dataset.upload === "image" ? "imageInput" : "fileInput").click(); document.getElementById("uploadMenu").classList.add("hidden"); });
+  document.getElementById("imageInput").addEventListener("change", event => { addFiles(event.target.files); event.target.value = ""; });
+  document.getElementById("fileInput").addEventListener("change", event => { addFiles(event.target.files); event.target.value = ""; });
+  document.getElementById("modalRoot").addEventListener("click", handleModalClick);
+  document.addEventListener("click", event => { if (!event.target.closest(".profile-wrap")) { document.getElementById("profileMenu").classList.add("hidden"); document.getElementById("profileButton").setAttribute("aria-expanded", "false"); } if (!event.target.closest("#uploadMenu") && !event.target.closest("#attachButton")) document.getElementById("uploadMenu").classList.add("hidden"); globalClick(event); });
+  document.addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openModal("search"); } if (event.key === "Escape") { const root = document.getElementById("modalRoot"); if (root.innerHTML) closeModal(); else { closeFloating(); closeMobileSidebar(); } } });
+  matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { if (state.theme === "system") applyTheme(); });
+  restoreAuth();
+  </script>
+</body>
+</html>
